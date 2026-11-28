@@ -1,8 +1,6 @@
-import glob
 import os
-import re
 import sys
-
+import math
 import pandas as pd
 
 # --------------------------------------------------------------------------- #
@@ -17,6 +15,15 @@ ROTULOS = {
     "astar_p": "A* Ponderado",
 }
 
+INPUT_CSV_DIR = os.path.abspath("./csv")
+OUTPUT_DIR = os.path.abspath("./out")
+
+if not os.path.exists(INPUT_CSV_DIR):
+    print(f"Pasta contendo os .csv de entrada \"{INPUT_CSV_DIR}\" não existe" )
+    exit(1)
+if not os.path.exists(OUTPUT_DIR):
+    os.makedirs(OUTPUT_DIR)
+
 # --------------------------------------------------------------------------- #
 # Carregamento
 # --------------------------------------------------------------------------- #
@@ -24,9 +31,7 @@ ROTULOS = {
 def carregar_csv():
     """Le todos os resultados_<maze_size>_<algoritmo>.csv e devolve um DataFrame
     unico em formato longo: (maze_size, algoritmo, maze, ref_mov, mov, exp, ger, fmax, ok)."""
-    pasta = os.path.abspath("./csv")
-    
-    arquivos = [os.path.join(pasta, file) for file in os.listdir(pasta) if file.endswith(".csv")]
+    arquivos = [os.path.join(INPUT_CSV_DIR, file) for file in os.listdir(INPUT_CSV_DIR) if file.endswith(".csv")]
 
     registros = []
     for caminho in arquivos:
@@ -50,71 +55,48 @@ def carregar_csv():
     dados = dados.sort_values("_ordem").drop(columns="_ordem")
     return dados
 
-def gap(dados):
-    """Diferenca em movimentos entre a solucao encontrada e a otima (ref).
-    Mov = 'falhou' vira NaN aqui (tratado a parte como fracasso)."""
-    mov_num = pd.to_numeric(dados["mov"], errors="coerce")
-    return mov_num - dados["ref_mov"]
+
+# --------------------------------------------------------------------------- #
+# Metricas
+# --------------------------------------------------------------------------- #
+
+def adicionar_metricas(dados):
+    """Colunas derivadas: mov_num (falhou -> NaN), gap = mov - ref,
+    fracasso (True onde mov = 'falhou')."""
+    d = dados.copy()
+    d["mov_num"] = pd.to_numeric(d["mov"], errors="coerce")
+    d["gap"] = d["mov_num"] - d["ref_mov"]
+    d["fracasso"] = d["mov_num"].isna()
+    d["pct_exp_over_mov"] = (d["exp"]/d["mov_num"] - 1)*100
+    return d
+
 
 
 def resumir(grupo):
     """Metricas de consolidacao para um grupo (algoritmo x maze_size)."""
-    g = gap(grupo)
-    falhou = (grupo["mov"] == "falhou").sum()
     n = len(grupo)
-    fora = {
+    falhou = int(grupo["fracasso"].sum())
+    gaps_validos = grupo["gap"].dropna()
+    return pd.Series({
         "n_labirintos": n,
         "sucesso_pct": 100.0 * (n - falhou) / n if n else float("nan"),
         "falhas": falhou,
         "corretos_pct": 100.0 * (grupo["ok"] == "OK").sum() / n if n else float("nan"),
-        "mov_media": grupo.loc[g.notna(), "mov"].mean(),
-        "gap_medio": g.mean(),
-        "gap_mediano": g.median(),
-        "gap_max": g.max(),
+        "mov_media": grupo["mov_num"].mean(),
+        "gap_medio": gaps_validos.mean(),
+        "gap_mediano": gaps_validos.median(),
+        "gap_max": gaps_validos.max(),
         "exp_mediana": grupo["exp"].median(),
         "exp_p90": grupo["exp"].quantile(0.90),
         "exp_max": grupo["exp"].max(),
+        "pct_exp_over_mov_mediana": grupo["pct_exp_over_mov"].median(),
+        "pct_exp_over_mov_max": grupo["pct_exp_over_mov"].max(),
         "ger_mediana": grupo["ger"].median(),
         "ger_total": grupo["ger"].sum(),
         "fmax_mediana": grupo["fmax"].median(),
         "fmax_p90": grupo["fmax"].quantile(0.90),
         "fmax_max": grupo["fmax"].max(),
-    }
-    return pd.Series(fora)
-
-
-def razoes_geometricas(dados):
-    """Razao geometrica (por labirinto, pareado) de exp e fmax entre pares
-    de algoritmos dentro de cada maze_size — metrica robusta a outliers."""
-    pares = [("astar", "bfs"), ("astar_p", "astar"), ("dfs", "bfs")]
-    linhas = []
-    for (tamanho, subdf) in dados.groupby("maze_size"):
-        pivot = subdf.pivot_table(index="maze",
-                                  values=["exp", "fmax"],
-                                  columns="algoritmo",
-                                  aggfunc="first")
-        for a, b in pares:
-            if a in pivot["exp"].columns and b in pivot["exp"].columns:
-                for metrica in ["exp", "fmax"]:
-                    va = pivot[metrica][a].astype(float)
-                    vb = pivot[metrica][b].astype(float)
-                    mascara = (va > 0) & (vb > 0)
-                    if mascara.sum() == 0:
-                        continue
-                    rg = (va[mascara] / vb[mascara]).apply(
-                        lambda x: x if x > 0 else float("nan")).pow(1)
-                    # media geometrica dos log-ratios
-                    import math
-                    lg = (va[mascara] / vb[mascara]).apply(math.log).mean()
-                    linhas.append({
-                        "maze_size": tamanho,
-                        "par": f"{a}/{b}",
-                        "metrica": metrica,
-                        "razao_geo": math.exp(lg),
-                        "n_pares": int(mascara.sum()),
-                    })
-    return pd.DataFrame(linhas)
-
+    })
 
 # --------------------------------------------------------------------------- #
 # Graficos (opcionais)
@@ -127,17 +109,23 @@ def gerar_graficos(conso, pasta):
         print("matplotlib nao instalado — graficos ignorados.")
         return
 
-    ordem_alg = [a for a in ALGORITMOS_CONHECIDOS if a in conso.index.get_level_values("algoritmo")]
+    tamanhos = list(conso.index.get_level_values("maze_size").unique())
+    algs = [a for a in ALGORITMOS_CONHECIDOS
+            if a in conso.index.get_level_values("algoritmo")]
 
-    for metrica, titulo, arq_saida in [
+    graficos = [
         ("exp_mediana", "Mediana de nos expandidos", "grafico_expandidos.png"),
         ("fmax_mediana", "Mediana da fila maxima (memoria)", "grafico_fmax.png"),
         ("gap_mediano", "Gap mediano vs solucao otima", "grafico_gap.png"),
-    ]:
+    ]
+    for metrica, titulo, arq_saida in graficos:
+        if metrica not in conso.columns:
+            continue
         fig, ax = plt.subplots(figsize=(8, 5))
-        for alg in ordem_alg:
+        for alg in algs:
             sub = conso.xs(alg, level="algoritmo")[metrica]
-            ax.plot(sub.index, sub.values, marker="o", label=ROTULOS.get(alg, alg))
+            ax.plot(tamanhos, [sub.get(t, float("nan")) for t in tamanhos],
+                    marker="o", label=ROTULOS.get(alg, alg))
         ax.set_xlabel("Tamanho do labirinto")
         ax.set_ylabel(metrica.replace("_", " "))
         ax.set_title(titulo)
@@ -155,64 +143,53 @@ def gerar_graficos(conso, pasta):
 # --------------------------------------------------------------------------- #
 
 def main():
+
     print("=== CARREGAMENTO ===")
     dados = carregar_csv()
     print(f"  {len(dados)} linhas, "
           f"{dados['maze_size'].nunique()} tamanhos, "
           f"{dados['algoritmo'].nunique()} algoritmos\n")
 
-    print("=== SANIDADE ===")
-    # invariantes esperados pela teoria
-    mov_num = pd.to_numeric(dados["mov"], errors="coerce")
-    dfs_menor_que_ref = (dados.query("algoritmo == 'dfs'")
-                         .assign(g=gap)
-                         .query("g.notna() and g < 0"))
-    if len(dfs_menor_que_ref):
-        print(f"  ATENCAO: DFS encontrou caminho mais curto que o otimo em "
-              f"{len(dfs_menor_que_ref)} labirintos — verificar implementacao/instrumentacao.")
-    bfs_curtos = (dados.query("algoritmo == 'bfs'")
-                  .assign(g=gap)
-                  .query("g.notna() and g < 0"))
-    if len(bfs_curtos):
-        print(f"  ATENCAO: BFS abaixo da referencia otima em {len(bfs_curtos)} labirintos "
-              f"— verificar geracao de ref ou leitura de CSV.")
-    print("  (sem avisos acima = invariantes ok)\n")
+    print("=== SANIDADE (invariantes teoricos) ===")
+    dados = adicionar_metricas(dados)
+    alertas = 0
+    for alg, msg in [("bfs",   "BFS abaixo da referencia otima — verificar geracao de ref/leitura de CSV"),
+                     ("dfs",   "DFS encontrou caminho mais curto que o otimo — verificar implementacao"),
+                     ("astar", "A* abaixo da referencia otima — verificar implementacao")]:
+        violacoes = dados.query("algoritmo == @alg").query("gap.notna() and gap < 0")
+        if len(violacoes):
+            alertas += 1
+            print(f"  ATENCAO ({alg}): {msg} em {len(violacoes)} labirintos.")
+    if alertas == 0:
+        print("  invariantes ok (nenhum algoritmo abaixo da referencia)\n")
 
     print("=== METRICAS POR ALGORITMO x TAMANHO ===")
-    conso = (dados.groupby(["maze_size", "algoritmo"])
-                  .apply(resumir, include_groups=False))
-    with pd.option_context("display.width", 200,
-                           "display.max_columns", None,
+    conso = dados.groupby(["maze_size", "algoritmo"]).apply(resumir)
+    with pd.option_context("display.width", 250, "display.max_columns", None,
                            "display.float_format", "{:.2f}".format):
-        print(conso.to_string(), "\n")
+        print(conso, "\n")
 
-    # reordena com rotulos amigaveis e grava
-    conso_out = conso.reset_index()
-    conso_out["algoritmo_rotulo"] = conso_out["algoritmo"].map(ROTULOS).fillna(conso_out["algoritmo"])
-    saida_conso = os.path.join(args.pasta, "analise_consolidada.csv")
-    conso_out.to_csv(saida_consa := saida_conso, index=False)
-    print(f"  consolidado salvo em: {saida_consa}\n")
-
-    print("=== RAZOES GEOMETRICAS (pareado por labirinto) ===")
-    raz = razoes_geometricas(dados)
-    if not raz.empty:
-        with pd.option_context("display.width", 200,
-                               "display.float_format", "{:.3f}".format):
-            print(raz.to_string(index=False), "\n")
-        raz.to_csv(os.path.join(args.pasta, "razoes_geometricas.csv"), index=False)
+    saida_conso = os.path.join(OUTPUT_DIR, "analise_consolidada.csv")
+    conso.reset_index().to_csv(saida_conso, index=False)
+    print(f"  consolidado salvo em: {saida_conso}\n")
 
     print("=== DIVERGENCIAS (ok = DIF) ===")
-    dif = dados[dados["ok"] == "DIF"]
+    dif = dados[dados["ok"] == "DIF"].copy()
     print(f"  {len(dif)} linhas com desvio em relacao a referencia\n")
-    dif.to_csv(os.path.join(args.pasta, "divergencias.csv"), index=False)
+    dif.to_csv(os.path.join(OUTPUT_DIR, "divergencias.csv"), index=False)
     if len(dif):
         resumo_dif = (dif.groupby(["maze_size", "algoritmo"])
-                          .agg(n_div=("maze", "count"),
-                               gap_medio=("gap", "mean") if "gap" in dif else ("mov", "count")))
-        print(resumo_dif, "\n")
+                         .agg(n_div=("maze", "count"),
+                              gap_medio=("gap", "mean"),
+                              gap_mediano=("gap", "median"),
+                              gap_max=("gap", "max"),
+                              falhas=("fracasso", "sum")))
+        with pd.option_context("display.width", 200,
+                               "display.float_format", "{:.2f}".format):
+            print(resumo_dif, "\n")
 
     print("=== GRAFICOS ===")
-    gerar_graficos(conso, args.pasta)
+    gerar_graficos(conso, OUTPUT_DIR)
 
 
 if __name__ == "__main__":
