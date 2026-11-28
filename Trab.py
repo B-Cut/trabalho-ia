@@ -1,5 +1,4 @@
 import pandas as pd
-from pyswip import Prolog
 import csv
 import time
 import subprocess
