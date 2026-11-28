@@ -1,0 +1,7 @@
+*.csv
+*.md
+*.png
+csv/
+md/
+mazes*
+solucao_ref*
