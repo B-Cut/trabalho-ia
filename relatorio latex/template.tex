@@ -1,0 +1,179 @@
+\documentclass[
+12pt,
+oneside,
+a4paper,
+brazil
+]{abntex2}
+
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{indentfirst}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage[alf]{abntex2cite}
+\usepackage{listings}
+
+\begin{document}
+	
+%Capa
+\begin{titlingpage}
+	\centering
+	{\Large Universidade Federal Fluminense\par}
+	{\large Instituto de Computação\par}
+	\vspace{3cm}
+	{\LARGE \textbf{Trabalho Inteligência Artificial}\par}
+	{\large Maze-solver em Prolog\par}
+	\vspace{2cm}
+	% NOVO: dois integrantes do grupo.
+	{\large Breno Minghelli \par}
+	{\large Cael Gonçalves \par}
+	\vfill
+	{\large Niterói, 2026\par}
+\end{titlingpage}
+	
+	%Sumário
+	\pdfbookmark[0]{\contentsname}{toc}
+	\tableofcontents*
+	\cleardoublepage
+	
+	%Body
+	\textual
+	
+	\section{Introdução}
+	O trabalho tinha o objetivo de implementar alguns dos algoritmos de busca apresentados na disciplina na linguagem Prolog. Para isso, foi selecionado um problema de busca de saída de labirintos, utilizando quatro algoritmos distintos (DFS, BFS, A* e A* ponderado) e comparando os resultados.
+	
+	Foram escolhidos dois datasets, o Maze Curriculum Dataset \cite{selimaktas2026maze} e o Puzzle Bench \cite{puzzle-bench}, dos quais foram extraídos 84.000 labirintos distintos, com a distribuição apresentada na tabela 1.
+	
+	%Tabela 1 - Distribuição dos labirintos
+	\begin{table}[htb]
+		\centering
+		\caption{Distribuição dos labirintos extraídos por tamanho de grade}
+		\label{tab:distribuicao}
+		\begin{tabular}{lrr}
+			\hline
+			\textbf{Tamanho} & \textbf{Quantidade} \\
+			\hline
+			5$\times$5  & 25.000 & -- \\
+			7$\times$7  & 20.000 & -- \\
+			9$\times$9  & 15.000 & -- \\
+			15$\times$15 fáceis & 8.000 \\
+			15$\times$15 medianos & 8.000 \\
+			15$\times$15 difíceis & 8.000 \\
+			\hline
+			\textbf{Total} & \textbf{84.000} & -- \\
+			\hline
+		\end{tabular}
+	\end{table}
+	
+	Cada labirinto foi convertido de seu formato original, respectivamente ASCII e sequência binária, para fatos em Prolog e, de maneira subsequente, testado nos 4 algoritmos, obtendo como saída um arquivo CSV e um arquivo Markdown com a quantidade de movimentos necessários, a quantidade esperada para comparação e a quantidade de expansões realizadas.
+	
+	%Tabela 2 - Exemplo A* 15x15
+	\begin{table}[htb]
+		\centering
+		\caption{Exemplo de resultados do A* em labirintos 15$\times$15}
+		\label{tab:exemplo-astar}
+		\begin{tabular}{rrrr}
+			\toprule
+			\textbf{Maze} & \textbf{Ref} & \textbf{A* mov} & \textbf{A* exp} \\
+			\midrule
+			0 & 30 & 30 & 119 \\
+			1 & 34 & 34 & 110 \\
+			2 & 36 & 36 &  88 \\
+			3 & 32 & 32 &  80 \\
+			4 & 35 & 35 &  81 \\
+			5 & 36 & 36 &  91 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	Para as comparações (explicação do script)
+	
+	
+	\section{Implementação}
+	A linguagem de programação python foi escolhida para funcionar como interface para acessar os programas e converter os datasets em fatos Prolog. Foram desenvolvidos dois scripts para fazer a transcrição dos dados de seus formatos originais para arquivos .pl.
+	
+	%Figura 1 - ASCII
+	\begin{figure}[htb]
+		\centering
+		\begin{minipage}{22em}
+			\begin{verbatim}
+				###########
+				#S#       #
+				# # ##### #
+				# #     # #
+				# ##### # #
+				#     # #E#
+				##### # # #
+				#     #   #
+				# ####### #
+				#         #
+				###########
+			\end{verbatim}
+		\end{minipage}
+		\caption{Exemplo de labirinto no formato ASCII} 
+	\end{figure}
+	
+	%Figura 2 - Sequência binária
+	\begin{figure}[htb]
+		\centering
+		\begin{minipage}{22em}
+			\begin{verbatim}
+				110000100010010001111111011111110101
+				110011101011110100110010111111010101
+				101000001100100100101111111101010111
+				100000010000000001011010111010110011
+				100110100000100101101111100111110111
+			\end{verbatim}
+		\end{minipage}
+		\caption{Exemplo de labirinto no formato de sequência binária}
+	\end{figure}
+	
+	%Figura 3 - Fatos prolog
+	\begin{figure}[htb]
+		\centering
+		\begin{minipage}{0.85\textwidth}
+			\footnotesize
+			\begin{verbatim}
+				maze_id(0). grid_size(0,5). inicio(0,pos(4,1)). objetivo(0,pos(4,2)).
+				parede_v(0,1,1).
+				parede_v(0,1,4).
+				parede_v(0,2,3).
+				parede_v(0,3,3).
+				parede_v(0,3,4).
+				parede_v(0,4,1).
+				parede_v(0,4,4).
+				parede_v(0,5,3).
+				parede_h(0,1,3).
+				parede_h(0,2,1).
+				parede_h(0,2,2).
+				parede_h(0,3,2).
+				parede_h(0,3,3).
+				parede_h(0,3,4).
+				parede_h(0,3,5).
+				parede_h(0,4,3).
+			\end{verbatim}
+		\end{minipage}
+		\caption{Exemplo de labirinto no formato de fatos Prolog}
+	\end{figure}
+	
+	Dados os arquivos delimitados em prolog, e divididos pelas suas características, é possível executar cada uma das implementações dos algoritmos. Todos possuem uma parte comum, que gerencia os estados da execução, controla a movimentação pelo labirinto, define função heurística e retorna parâmetros de controle, e uma parte específica, que define o funcionamento de cada solução.
+	
+	(potencialmente explicação dos algoritmos, da pra fazer subsections para cada um tbm)
+	
+	\subsection{Exemplo de subseção}
+	Texto da subseção.
+	
+	\section{Resultados}
+	(Aqui entra oq sair dos scripts de analise)
+	
+	\section{Divisão de responsabilidades}
+	O aluno Breno Minghelli ficou responsável pela prototipação da solução, conversão dos datasets e implementação inicial dos algoritmos. Já o aluno Cael Gonçalves ficou responsável pela revisão dos algoritmos, consolidação do trabalho no repositório e desenvolvimento da análise dos resultados. O relátorio foi escrito em conjunto de maneira assíncrona.
+	
+	\section{Conclusão}
+	(Da pra por uma conclusão aqui tbm sei la) 
+	
+	%Referências
+	\postextual
+	\bibliography{references}
+	
+\end{document}
