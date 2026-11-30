@@ -5,7 +5,11 @@ Gera um grafico por familia de metricas a partir de analise_consolidada.csv,
 produzido por analisar_resultados.py. Cada algoritmo e uma linha, com paleta
 de alto contraste (amigavel a daltonicos, padrao Okabe-Ito intensificado).
 
-Metricas plotadas: tudo EXCETO as colunas "mov_*" e "gap_*".
+Metricas plotadas: todas EXCETO "mov_*", "gap_*", "falhas" e "corretos_pct".
+"ger_mediana" e "ger_total" ficam em graficos separados (escalas muito
+distintas: media por labirinto vs soma sobre toda a base).
+
+Algoritmos: "bfs", "dfs", "astar", "astarp".
 
 Tamanhos suportados: numericos ("5x5", "7x7", "9x9", "15x15") e variantes
 com dificuldade ("15x15_easy", "15x15_medium", "15x15_hard"). A ordenacao no
@@ -27,24 +31,31 @@ import matplotlib.pyplot as plt
 # azul profundo e verde esmeralda — diferenciais fortes mesmo em projecao
 # ou para daltonicos.
 CORES_ALTO_CONTRASTE = {
-    "bfs":     "#000000",   # preto
-    "dfs":     "#E69F00",   # laranja vivo
-    "astar":   "#0072B2",   # azul profundo
-    "astar_p": "#009E73",   # verde esmeralda
+    "bfs":    "#000000",   # preto
+    "dfs":    "#E69F00",   # laranja vivo
+    "astar":  "#0072B2",   # azul profundo
+    "astarp": "#009E73",   # verde esmeralda
 }
 
 # Marcadores distintos reforçam o contraste (para impressão P&B também)
 MARCADORES = {"bfs": "o", "dfs": "s", "astar": "^", "astarp": "D"}
 
+ALGORITMOS_ORDEM = ["bfs", "dfs", "astar", "astarp"]
+
 # Ordem de dificuldade quando o tamanho carrega sufixo
 _ORDEM_DIFICULDADE = {"": 0, "easy": 1, "medium": 2, "hard": 3}
 
-# Familias de metricas com escala própria (um painel por familia)
+# Metricas a ignorar sempre (contagens de falhas/acertos mov/gap)
+METRICAS_IGNORADAS = ("mov", "gap", "falhas", "corretos_pct")
+
+# Familias de metricas com escala própria (um painel por familia);
+# ger_mediana e ger_total separados porque a soma total opera em outra ordem
+# de grandeza (milhoes) que a mediana (dezenas/milhares).
 FAMILIAS = {
-    "Qualidade da solucao (%)": ["sucesso_pct", "corretos_pct", "falhas"],
-    "Nos expandidos":           ["exp_mediana", "exp_p90", "exp_max"],
-    "Nos gerados":              ["ger_mediana", "ger_total"],
-    "Fila maxima (memoria)":    ["fmax_mediana", "fmax_p90", "fmax_max"],
+    "Nos expandidos":            ["exp_mediana", "exp_p90", "exp_max"],
+    "Nos gerados (mediana)":     ["ger_mediana"],
+    "Nos gerados (total)":       ["ger_total"],
+    "Fila maxima (memoria)":     ["fmax_mediana", "fmax_p90", "fmax_max"],
 }
 
 
@@ -61,6 +72,12 @@ def _ordem_tamanhos(valores):
         dificuldade = _ORDEM_DIFICULDADE.get(m.group(2) or "", 9)
         return (dimensao, dificuldade, nome)
     return sorted(valores, key=chave)
+
+
+def _nome_arquivo(titulo):
+    nome = titulo.lower().replace(" ", "_").replace("(%)", "pct")
+    nome = nome.replace("(", "").replace(")", "")
+    return re.sub(r"_+", "_", nome).strip("_")
 
 
 def graficar_todas_metricas(csv_path="analise_consolidada.csv",
@@ -80,12 +97,13 @@ def graficar_todas_metricas(csv_path="analise_consolidada.csv",
     df = pd.read_csv(csv_path)
 
     tamanhos = _ordem_tamanhos(df["maze_size"].unique())
-    algoritmos = [a for a in ["bfs", "dfs", "astar", "astarp"]
+    algoritmos = [a for a in ALGORITMOS_ORDEM
                   if a in df["algoritmo"].unique()]
 
-    # colunas efetivamente presentes, excluidas mov_* e gap_*
+    # colunas efetivamente presentes, excluindo as metricas ignoradas
     colunas_disponiveis = [c for c in df.columns
-                           if not c.startswith(("mov", "gap"))
+                           if not c.startswith(METRICAS_IGNORADAS[:2])
+                           and c not in METRICAS_IGNORADAS[2:]
                            and c not in ("maze_size", "algoritmo")]
 
     os.makedirs(pasta_saida, exist_ok=True)
@@ -124,8 +142,8 @@ def graficar_todas_metricas(csv_path="analise_consolidada.csv",
         ax.legend(bbox_to_anchor=(1.02, 1), loc="upper left", fontsize=9)
         fig.tight_layout()
 
-        nome_arquivo = f"{prefixo}_{titulo.lower().replace(' ', '_').replace('(%)','pct').replace('(', '').replace(')', '')}.png"
-        caminho = os.path.join(pasta_saida, nome_arquivo)
+        caminho = os.path.join(pasta_saida,
+                               f"{prefixo}_{_nome_arquivo(titulo)}.png")
         fig.savefig(caminho, dpi=160, bbox_inches="tight")
         plt.close(fig)
         caminhos.append(caminho)
