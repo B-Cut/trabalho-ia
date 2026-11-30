@@ -158,10 +158,171 @@ brazil
 	
 	Dados os arquivos delimitados em prolog, e divididos pelas suas características, é possível executar cada uma das implementações dos algoritmos. Todos possuem uma parte comum, que gerencia os estados da execução, controla a movimentação pelo labirinto, define função heurística e retorna parâmetros de controle, e uma parte específica, que define o funcionamento de cada solução.
 	
-	(potencialmente explicação dos algoritmos, da pra fazer subsections para cada um tbm)
 	
-	\subsection{Exemplo de subseção}
-	Texto da subseção.
+	\subsection{Breadth-First Search}
+	O algoritmo BFS explora o espaço amostral começando por todos os vizinhos diretos da origem. Caso não encontre o menor caminho, passa para os vizinhos dos nós explorados no ultimo passo, de maneira sequêncial, camada por camada, até alcançar o objetivo.
+	
+	No prolog, os caminhos são representados por uma fila de filas, que tenta unificar uma entrada inicial com um objetivo, e caso seja possível, interrompe a execução.
+	
+	%Código BFS
+	\begin{figure}[htb]
+		\centering
+		\begin{minipage}{0.95\textwidth}
+			\begin{lstlisting}[
+				basicstyle=\ttfamily\footnotesize,
+				frame=single,
+				breaklines=false,
+				columns=fullflexible,
+				keepspaces=true,
+				linewidth=\linewidth,
+				xleftmargin=0pt,
+				xrightmargin=0pt,
+				tabsize=4,
+				showstringspaces=false,
+				]
+				
+				bfs(I, Caminho) :-
+				zerar_contador,
+				inicio(I, Ini),
+				bfs_fila(I, [[Ini]], Caminho).
+				
+				bfs_fila(I, [[Obj|Resto]|_], Caminho) :-
+				objetivo(I, Obj), !,
+				reverse([Obj|Resto], Caminho).
+				
+				bfs_fila(I, [[Atual|Caminho]|Fila], Sol) :-
+				incrementar,
+				findall([Prox, Atual|Caminho],
+				(sucessor(I, Atual, Prox), \+ member(Prox, Caminho)),
+				Novos),
+				append(Fila, Novos, NovaFila),
+				length(NovaFila, LF), atualizar_fila(LF),
+				bfs_fila(I, NovaFila, Sol).
+			\end{lstlisting}
+		\end{minipage}
+		\caption{Implementação do BFS em Prolog}
+	\end{figure}
+	
+	
+	\subsection{Depth-First Search}
+	O algoritmo DFS explora o espaço amostral escolhendo sempre como próximo passo um vizinho do nó atual, seguindo até que não se encontre um novo caminho, retornando para o primeiro nó anterior que possua. 
+	
+	A implementação difere do BFS ao utilizar uma pilha, com o topo sendo a posição atual, e uma lista global de visitados para impedir repetição de caminhos. A execução é finalizada assim que o objetivo é unificado com o topo da sequência.
+	
+	%Código DFS
+	\begin{figure}[htb]
+		\centering
+		\begin{minipage}{0.95\textwidth}
+			\begin{lstlisting}[
+				basicstyle=\ttfamily\footnotesize,
+				frame=single,
+				breaklines=false,
+				columns=fullflexible,
+				keepspaces=true,
+				linewidth=\linewidth,
+				xleftmargin=0pt,
+				xrightmargin=0pt,
+				tabsize=4,
+				showstringspaces=false,
+				]
+				
+				dfs(I, Caminho) :-
+				zerar_contador,
+				inicio(I, Ini),
+				dfs_busca(I, [(Ini,[Ini])], [], Caminho).
+				
+				dfs_busca(I, [(Estado,CamRev)|_], _, Caminho) :-
+				objetivo(I, Estado), !,
+				reverse(CamRev, Caminho).
+				
+				dfs_busca(I, [(Atual,CamRev)|Pilha], Visitados, Caminho) :-
+				incrementar,
+				findall((Prox,[Prox|CamRev]),
+				(sucessor(I, Atual, Prox), \+ member(Prox, [Atual|Visitados])),
+				Sucessores),
+				length(Sucessores, K), adicionar_gerados(K),
+				append(Sucessores, Pilha, NovaPilha),
+				length(NovaPilha, LP), atualizar_fila(LP),
+				dfs_busca(I, NovaPilha, [Atual|Visitados], Caminho).
+			\end{lstlisting}
+		\end{minipage}
+		\caption{Implementação do DFS em Prolog}
+	\end{figure}
+	
+	\subsection{A* e A* ponderado}
+	O algoritmo A* utiliza heurística de Manhattan, comum para grades com movimentos em 4 direções, com o objetivo de designar pesos aos potenciais caminhos. Os vizinhos da origem são ordenados em função da distância estimada ao objetivo, e o próximo na sequencia a ser expandido é o de menor valor.
+	
+	%Código A*
+	\begin{figure}[htb]
+		\centering
+		\begin{minipage}{0.95\textwidth}
+			\begin{lstlisting}[
+				basicstyle=\ttfamily\footnotesize,
+				frame=single,
+				breaklines=false,
+				columns=fullflexible,
+				keepspaces=true,
+				linewidth=\linewidth,
+				xleftmargin=0pt,
+				xrightmargin=0pt,
+				tabsize=4,
+				showstringspaces=false,
+				]
+				
+				astar(I, Caminho) :-
+				zerar_contador,
+				inicio(I, Ini), h(I, Ini, H0),
+				astar_busca(I, [n(Ini, [], 0, H0)], Caminho).
+				
+				astar_busca(I, [n(Estado, Caminho, _, _)|_], CaminhoFinal) :-
+				objetivo(I, Estado), !,
+				reverse([Estado|Caminho], CaminhoFinal).
+				
+				astar_busca(I, [n(Estado, Caminho, G, _)|Fila], Sol) :-
+				incrementar,
+				findall(Prox, (sucessor(I, Estado, Prox),
+				 \+ member(Prox, Caminho)), Sucessores),
+				length(Sucessores, K), adicionar_gerados(K),  
+				adicionar_sucessores(I, Sucessores, 
+				Estado, Caminho, G, Fila, FilaNova),
+				length(FilaNova, LF), atualizar_fila(LF),
+				astar_busca(I, FilaNova, Sol).
+			\end{lstlisting}
+		\end{minipage}
+		\caption{Implementação do A* em Prolog}
+	\end{figure}
+	
+	Já a versão ponderada do algoritmo adiciona uma nova variável W na heurística, que permite com que ela passe a convergir no objetivo mais rápido, reduzindo as expansões, mas perdendo garantia de otimalidade.
+	
+	%Código A* ponderado
+	\begin{figure}[htb]
+		\centering
+		\begin{minipage}{0.95\textwidth}
+			\begin{lstlisting}[
+				basicstyle=\ttfamily\footnotesize,
+				frame=single,
+				breaklines=false,
+				columns=fullflexible,
+				keepspaces=true,
+				linewidth=\linewidth,
+				xleftmargin=0pt,
+				xrightmargin=0pt,
+				tabsize=4,
+				showstringspaces=false,
+				]
+				
+				astar_ponderado(I, Caminho) :-
+				W = 1.9,
+				zerar_contador,
+				inicio(I, Ini), h(I, Ini, H0),
+				F0 is W * H0,
+				astar_busca_p(I, [n(Ini, [], 0, F0)], Caminho, W).
+				
+			\end{lstlisting}
+		\end{minipage}
+		\caption{Implementação do A* ponderado em Prolog}
+	\end{figure} 
+	
 	
 	\section{Resultados}
 	(Aqui entra oq sair dos scripts de analise)

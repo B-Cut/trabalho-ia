@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.4)  29 NOV 2026 21:18
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.4)  29 NOV 2026 23:57
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -835,10 +835,10 @@ Package babel Info: 'brazil' activates 'portuges' shorthands.
 
 [2
 
-{/app/texlive/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc}] [3]
-(./template.bbl [4]
+{/app/texlive/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc}] [3] [4] [5]
+(./template.bbl [6]
 bibitemlist
-) [5
+) [7
 
 ]
 \tf@toc=\write4
@@ -851,13 +851,13 @@ L3 programming layer <2020/03/25>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 16662 strings out of 467363
- 262262 string characters out of 5419001
- 722484 words of memory out of 6000000
- 45509 multiletter control sequences out of 15000+600000
+ 17004 strings out of 467363
+ 265398 string characters out of 5419001
+ 773484 words of memory out of 6000000
+ 45771 multiletter control sequences out of 15000+600000
  683434 words of font info for 68 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 99i,12n,107p,514b,598s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 99i,12n,107p,514b,1329s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </app/texlive/texmf-dist/fonts/type1/public/lm/lmbx12.pfb></app/texlive/texmf
 -dist/fonts/type1/public/lm/lmr10.pfb></app/texlive/texmf-dist/fonts/type1/publ
 ic/lm/lmr12.pfb></app/texlive/texmf-dist/fonts/type1/public/lm/lmr17.pfb></app/
@@ -867,10 +867,10 @@ mss12.pfb></app/texlive/texmf-dist/fonts/type1/public/lm/lmss17.pfb></app/texli
 ve/texmf-dist/fonts/type1/public/lm/lmssbx10.pfb></app/texlive/texmf-dist/fonts
 /type1/public/lm/lmsy10.pfb></app/texlive/texmf-dist/fonts/type1/public/lm/lmtt
 10.pfb></app/texlive/texmf-dist/fonts/type1/public/lm/lmtt12.pfb>
-Output written on template.pdf (6 pages, 252134 bytes).
+Output written on template.pdf (8 pages, 265345 bytes).
 PDF statistics:
- 160 PDF objects out of 1000 (max. 8388607)
- 126 compressed objects within 2 object streams
- 25 named destinations out of 1000 (max. 500000)
- 65 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 273 PDF objects out of 1000 (max. 8388607)
+ 236 compressed objects within 3 object streams
+ 105 named destinations out of 1000 (max. 500000)
+ 81 words of extra memory for PDF output out of 10000 (max. 10000000)
 
