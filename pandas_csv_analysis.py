@@ -32,11 +32,14 @@ def carregar_csv():
     """Le todos os resultados_<maze_size>_<algoritmo>.csv e devolve um DataFrame
     unico em formato longo: (maze_size, algoritmo, maze, ref_mov, mov, exp, ger, fmax, ok)."""
     arquivos = [os.path.join(INPUT_CSV_DIR, file) for file in os.listdir(INPUT_CSV_DIR) if file.endswith(".csv")]
-
+    if len(arquivos) == 0:
+        raise ValueError("Nenhum arquivo CSV encontrado no caminho: " + INPUT_CSV_DIR)
     registros = []
     for caminho in arquivos:
         nome = os.path.basename(caminho)
-        _, maze_size, algoritmo = nome[:-4].split("_")
+        nome_split = nome[:-4].split("_")
+        maze_size = "_".join(nome_split[1:-1])
+        algoritmo = nome_split[-1]
         df = pd.read_csv(caminho)
 
         colunas_necessarias = {"maze", "ref_mov", "mov",
