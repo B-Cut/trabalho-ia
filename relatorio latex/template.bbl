@@ -1,0 +1,23 @@
+\providecommand{\abntreprintinfo}[1]{%
+ \citeonline{#1}}
+\setlength{\labelsep}{0pt}\begin{thebibliography}{}
+\providecommand{\abntrefinfo}[3]{}
+\providecommand{\abntbstabout}[1]{}
+\abntbstabout{v-1.9.7 }
+
+\bibitem[Selimaktas 2026]{selimaktas2026maze}
+\abntrefinfo{Selimaktas}{SELIMAKTAS}{2026}
+{SELIMAKTAS. \emph{Maze Curriculum Dataset}. 2026. Hugging Face Datasets.
+Acessado em: 29 nov. 2026.
+Dispon{\'\i}vel em:
+  \url{https://huggingface.co/datasets/selimaktas/maze-curriculum-dataset}.}
+
+\bibitem[Zhang 2026]{puzzle-bench}
+\abntrefinfo{Zhang}{ZHANG}{2026}
+{ZHANG, Z. \emph{Puzzle Bench}. 2026.
+Hugging Face Datasets. Disponível em:
+  \url{https://huggingface.co/datasets/zeyuzy/puzzle-bench}. Acessado em: 29
+  nov. 2026.
+Dispon{\'\i}vel em: \url{https://github.com/zeyuzhangzyz/puzzle-bench}.}
+
+\end{thebibliography}
