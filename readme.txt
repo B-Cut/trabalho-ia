@@ -9,4 +9,6 @@ Algoritmos explorados: BFS, DFS, A* e A* ponderado
 Execução
 1° Busca dos dados e conversão para formato em fatos prolog (gerar_maze-bench.py e gerar_maze-curriculum.py)
 2° Execução dos algoritmos (exec_algoritmos.py)
-3° Execução do script de análise
+3° Execução do script de análise (pandas_csv_analysis.py)
+
+Relatório em formato PDF
