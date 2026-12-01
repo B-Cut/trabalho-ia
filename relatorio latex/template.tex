@@ -219,7 +219,8 @@ main :- halt(1).
 
     \subsection{Implementação do DFS}
 
-    Durante a análise dos resultados de cada algoritmo, notamos que o DFS possuía desempenho pior do que esperado. Embora o DFS não garanta o menor caminho, em mais de 90\% dos casos de teste \textit{mov} era diferente de \textit{refmov}, ou seja, o algoritmo não era capaz de encontrar o menor caminho. O agravante que mostrou que de fato havia erro foi quando filtramos por casos onde \textit{mov} era \textbf{maior} que \textbf{refmov} e descobrimos que esses eram minoria. A maioria das execuções do DFS não chegavam ao final do labirinto.
+    Durante a análise dos resultados de cada algoritmo, notamos que o DFS possuía desempenho pior do que esperado. Embora o DFS não garanta o menor caminho, em mais de 90\% dos casos de teste o número de movimentos realizados era diferente do valor de referência, ou seja, o algoritmo não era capaz de encontrar o menor caminho. O agravante que mostrou que de fato havia erro foi quando filtramos por casos onde o número número de movimentos era \textbf{menor} que o necessário e descobrimos que estes eram maioria, o que indicava que o DFS ou não completava o labirinto (Uma vez que há um caminho correto com tamanho fixo) ou que havia um erro de lógica no algoritmo.
+    
     \begin{figure}[htb]
         \centering
         \begin{minipage}{0.85\textwidth}
@@ -267,10 +268,63 @@ dfs_busca(I, [(Atual,CamRev)|Pilha], Visitados, Caminho) :-
     A solução foi simples, guardar na cabeça da pilha uma tupla no formato \textit{(Nó Atual, Caminho Invertido Até o Nó)}. Ao chegar ao objetivo basta concatenar o nó atual ao caminho obtido e inverter a lista.  
     
 	\section{Resultados}
-	(Aqui entra oq sair dos scripts de analise)
+    Ao analisar o desempenho de algoritmos de busca, Russel\cite{russell2010aima} propõe quatro tipos de métricas:
+    \begin{enumerate}
+        \item \textbf{Completude}
+        \item \textbf{Otimalidade}
+        \item \textbf{Complexidade Temporal}
+        \item \textbf{Complexidade Espacial}
+    \end{enumerate}
+
+    Neste relatório, escolhemos omitir as métricas de \textbf{Completude} e \textbf{Otimalidade}, dado que todos os algoritmos testados produzem resultados ótimos para os \textit{datasets} utilizados. Vale notar que, dentre os algoritmos escolhidos, somente o \textit{DFS} não garante um caminho ótimo.  
+
+    A Complexidade Temporal é determinada "via \textit{proxy}" a partir do \textbf{número de nós expandidos} e, complementarmente, o \textbf{número de nós gerados}. A complexidade espacial, por sua vez, é determinada a partir do \textbf{tamanho máximo da fila} durante a execução.
+
+    \begin{figure}
+        \centering
+        \includegraphics[width=1\linewidth]{graficos/metrica_nos_expandidos.png}
+        \caption{ Gráfico contendo uma comparação entre as métricas de mediana, p90 e máximo para expansões }
+        \label{fig:expandidos}
+    \end{figure}
+
+    \begin{figure}
+        \centering
+        \includegraphics[width=1\linewidth]{graficos/metrica_nos_gerados_mediana.png}
+        \caption{ Gráfico contendo uma comparação da mediana do número de nós gerados }
+        \label{fig:gerados}
+    \end{figure}
+
+    \begin{figure}
+        \centering
+        \includegraphics[width=1\linewidth]{graficos/metrica_nos_gerados_total.png}
+        \caption{ Gráfico contendo uma comparação do total de nós gerados por cada algoritmo }
+        \label{fig:gerados_total}
+    \end{figure}
+
+    \begin{figure}
+        \centering
+        \includegraphics[width=1\linewidth]{graficos/metrica_fila_maxima_memoria.png}
+        \caption{ Gráfico contendo uma comparação entre as métricas de mediana, p90 e máximo para o tamanho da fila }
+        \label{fig:tam_fila}
+    \end{figure}
+
+    Ao analisar a progressão das métricas (\ref{fig:expandidos}, \ref{fig:gerados}, \ref{fig:gerados_total}, \ref{fig:tam_fila}), vemos que, de início, os algoritmos se dividem em dois grupos de desempenho similares:
+    \begin{itemize}
+        \item A* e A* Ponderado
+        \item DFS e BFS
+    \end{itemize}
+
+    Em labirintos menores, as performances entre os membros dos dois grupos é extremamente similar, sendo até mesmo idênticas como no caso da mediana dos nós gerados \ref{fig:gerados}. O aumento de tamanho e complexidade causa uma divergência maior nas métricas do DFS e BFS do que nas métricas dos algoritmos A*.
+
+    Na maioria dos casos, o algoritmo A* Ponderado expande menos nós e gera menos nós, o que indica uma menor complexidade temporal. Uma exceção ocorre nos casos de teste de labirintos de tamanho 15 considerados difíceis ("15x15\_hard"), onde ele tem complexidade temporal comparável com o DFS. Nesse caso, porém, o DFS possui maior complexidade espacial \ref{fig:tam_fila}.
+
+    Inesperadamente, o BFS possuí os menores valores de complexidade espacial \ref{fig:tam_fila} entre todos os algoritmos analisados. Porém ele gera mais nós que os demais por uma margem considerável e também possuí mediana de expansões maior. O P90 e máximo de nós expandidos, por sua vez, tem valores similares e menores em comparação, o que indica menor complexidade temporal no pior caso.
+
+    Quando comparamos o A* e o A* Ponderado, nota-se que o último possuí tende a ter um desempenho consideravelmente menor nas métricas de complexidade temporal. A mediana da fila máxima do A* Ponderado tende a ser maior ou similar à do A*, mas, com exceção do último caso de teste, o P90 e máximo indicam melhor desempenho espacial nos piores casos.
+
 	
 	\section{Divisão de responsabilidades}
-	O aluno Breno Minghelli ficou responsável pela prototipação da solução, conversão dos datasets e implementação inicial dos algoritmos. Já o aluno Cael Gonçalves ficou responsável pela revisão dos algoritmos, consolidação do trabalho no repositório e desenvolvimento da análise dos resultados. O relátorio foi escrito em conjunto de maneira assíncrona.
+	O aluno Breno Minghelli ficou responsável pela prototipação da solução, conversão dos datasets e implementação inicial dos algoritmos. Já o aluno Cael Gonçalves ficou responsável pela revisão dos algoritmos, consolidação do trabalho no repositório e desenvolvimento da análise dos resultados. O relatório foi escrito em conjunto de maneira assíncrona.
 	
 	\section{Conclusão}
 	(Da pra por uma conclusão aqui tbm sei la) 
