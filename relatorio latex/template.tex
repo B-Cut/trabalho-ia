@@ -90,7 +90,7 @@ brazil
 	
 	
 	\section{Implementação}
-	A linguagem de programação python foi escolhida para funcionar como interface para acessar os programas e converter os datasets em fatos Prolog. Foram desenvolvidos dois scripts para fazer a transcrição dos dados de seus formatos originais para arquivos .pl.
+	A linguagem de programação \textit{Python} foi escolhida para funcionar como interface para acessar os programas e converter os \textit{datasets} em fatos \textit{Prolog}. Foram desenvolvidos dois \textit{scripts} para fazer a transcrição dos dados de seus formatos originais para arquivos \textit{.pl}.
 	
 	%Figura 1 - ASCII
 	\begin{figure}[htb]
@@ -160,9 +160,112 @@ brazil
 	
 	(potencialmente explicação dos algoritmos, da pra fazer subsections para cada um tbm)
 	
-	\subsection{Exemplo de subseção}
-	Texto da subseção.
-	
+	\section{Dificuldades encontradas}
+
+    Durante a realização do trabalho, tivemos duas dificuldades maiores. A primeira é relacionada à compatibilidade de pacotes de desenvolvimento com a versão mais recente do \textit{SWI-Prolog}, afetando desenvolvimento local. A segunda foi encontrada ao analisar o desempenho do algoritmo \textit{DFS}, que possuía desempenho extremamente abaixo do esperado.
+
+    \subsection{Incompatibilidade de Biblioteca}
+
+    Uma versão inicial do projeto foi desenvolvida usando o \textit{Google Colab}, uma plataforma de desenvolvimento em nuvem voltada para IA que primariamente lida com \textit{Jupyter Notebooks}. Nela, utilizávamos as bibliotecas \textit{"pyswip"} e \textit{"pyswip-notebook"} para executar os algoritmos em \textit{Prolog} em um ambiente isolado, o que é necessário nesse ambiente.
+
+    Ao levar o código para um ambiente local, porém, houveram dois problemas em relação à esses pacotes:
+    \begin{enumerate}
+        \item A versão mais recente do SWI-Prolog não é compatível com a versão do \textit{pyswip} disponível via \textit{pip}, somente a versão mais recente do pacote obtida pelo \textit{GitHub}.
+        \item O \textit{pyswip-notebook} mais recente não é compatível com o \textit{pyswip} obtido via \textit{GitHub}.
+    \end{enumerate}
+
+    Por conta disso, foi necessário descartar o ambiente do \textit{Jupyter Notebook} e transferir o código para arquivos \textit{.py} separados. Neles, os pacotes citados foram descartados e substituídos por chamadas diretas ao \textit{SWI-Prolog}, via intermédio de um arquivo \textit{driver.pl} para possibilitar a captura de métricas de cada algoritmo.
+
+    \begin{figure}[htb]
+		\centering
+		\begin{minipage}{0.85\textwidth}
+			\footnotesize
+			\begin{verbatim}
+				% driver.pl — avalia um algoritmo e grava CSV com exp/gerados/fila_max.
+% Uso: swipl -q -g main -s driver.pl -- <mazes.pl> <ref.pl> <alg.pl> 
+<predicado/5> <saida.csv> <limite>
+
+:- use_module(library(csv)).
+
+main :-
+    current_prolog_flag(argv, [AM, AR, AA, PredAtom, Csv, LimiteAtom]),
+    forall(member(F, [AM, AR, AA]),
+           ( exists_file(F) -> true
+           ; format(user_error, "ARQUIVO AUSENTE: ~w~n", [F]), halt(2) )),
+    consult(AM), consult(AR), consult(AA),
+    atom_to_term(PredAtom, Pred, []),
+    ( total_mazes(Total) -> true
+    ; format(user_error, "total_mazes/1 ausente em ~w~n", [AM]), halt(2) ),
+    ( atom_number(LimiteAtom, L), L >= 0
+    -> Limite is min(L, Total)
+    ;  Limite = Total ),
+    LimiteUltimo is Limite - 1,
+    findall(row(I, Ref, Mov, Exp, Gen, FMax),
+            ( between(0, LimiteUltimo, I),
+              solucao_ref(I, Ref),
+              call(Pred, I, Mov, Exp, Gen, FMax) ),
+            Dados),
+    csv_write_file(Csv,
+        [row('maze','ref_mov','mov','exp','gerados','fila_max')|Dados]),
+    format("TOTAL ~w~n",     [Total]),
+    format("AVALIADAS ~w~n", [Limite]),
+    halt(0).
+
+main :- halt(1).
+			\end{verbatim}
+		\end{minipage}
+		\caption{Código de \textit{driver.pl}}
+	\end{figure}
+
+    \subsection{Implementação do DFS}
+
+    Durante a análise dos resultados de cada algoritmo, notamos que o DFS possuía desempenho pior do que esperado. Embora o DFS não garanta o menor caminho, em mais de 90\% dos casos de teste \textit{mov} era diferente de \textit{refmov}, ou seja, o algoritmo não era capaz de encontrar o menor caminho. O agravante que mostrou que de fato havia erro foi quando filtramos por casos onde \textit{mov} era \textbf{maior} que \textbf{refmov} e descobrimos que esses eram minoria. A maioria das execuções do DFS não chegavam ao final do labirinto.
+    \begin{figure}[htb]
+        \centering
+        \begin{minipage}{0.85\textwidth}
+            \footnotesize
+            \begin{verbatim}
+                dfs_busca(I, [Objetivo|Resto], _, Caminho) :-
+    objetivo(I, Objetivo), !,
+    reverse([Objetivo|Resto], Caminho).
+
+dfs_busca(I, [Atual|Pilha], Visitados, Caminho) :-
+    incrementar,
+    findall(Prox,
+            (sucessor(I, Atual, Prox), \+ member(Prox, [Atual|Visitados])),
+            Sucessores),
+    append(Sucessores, Pilha, NovaPilha),
+    dfs_busca(I, NovaPilha, [Atual|Visitados], Caminho).
+            \end{verbatim}
+        \end{minipage}
+        \caption{Versão antiga do algoritmo de DFS}
+    \end{figure}
+
+    \begin{figure}[htb]
+        \centering
+        \begin{minipage}{0.85\textwidth}
+            \footnotesize
+            \begin{verbatim}
+                dfs_busca(I, [(Estado,CamRev)|_], _, Caminho) :-
+    objetivo(I, Estado), !,
+    reverse(CamRev, Caminho).
+
+dfs_busca(I, [(Atual,CamRev)|Pilha], Visitados, Caminho) :-
+    incrementar,
+    findall((Prox,[Prox|CamRev]),
+            (sucessor(I, Atual, Prox), \+ member(Prox, [Atual|Visitados])),
+            Sucessores),
+    append(Sucessores, Pilha, NovaPilha),
+    dfs_busca(I, NovaPilha, [Atual|Visitados], Caminho).
+            \end{verbatim}
+        \end{minipage}
+        \caption{Versão corrigida do algoritmo de DFS}
+    \end{figure}
+
+    A causa do erro está em como o caminho era tratado. Na versão inicial, nota-se que o caminho final é dado via \textit{reverse([Objetivo|Resto], Caminho)}. Esse trecho não recupera o caminho percorrido de fato, mas sim quantos nós a avaliar ainda estavam presentes na fila de execução quando o algoritmo chega ao final da execução.
+
+    A solução foi simples, guardar na cabeça da pilha uma tupla no formato \textit{(Nó Atual, Caminho Invertido Até o Nó)}. Ao chegar ao objetivo basta concatenar o nó atual ao caminho obtido e inverter a lista.  
+    
 	\section{Resultados}
 	(Aqui entra oq sair dos scripts de analise)
 	
