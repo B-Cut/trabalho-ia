@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.4)  29 NOV 2026 21:18
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.4)  1 DEC 2026 01:40
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -831,14 +831,76 @@ LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 9
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 Package babel Info: 'brazil' activates 'portuges' shorthands.
-(babel)             Reported on input line 160.
+(babel)             Reported on input line 153.
 
 [2
 
-{/app/texlive/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc}] [3]
-(./template.bbl [4]
+{/app/texlive/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc}] [3] [4] [5]
+Overfull \hbox (6.99608pt too wide) in paragraph at lines 343--343
+[]    \T1/lmtt/m/n/10 % driver.pl ^^V avalia um algoritmo e grava CSV com exp/g
+erados/fila_max. 
+ []
+
+
+Overfull \hbox (1.7461pt too wide) in paragraph at lines 353--353
+[]           \T1/lmtt/m/n/10 ; format(user_error, "ARQUIVO AUSENTE: ~w~n", [F])
+, halt(2) )),[] 
+ []
+
+
+Overfull \hbox (6.99608pt too wide) in paragraph at lines 357--357
+[]    \T1/lmtt/m/n/10 ; format(user_error, "total_mazes/1 ausente em ~w~n", [AM
+]), halt(2) ),[] 
+ []
+
+
+Overfull \hbox (6.99608pt too wide) in paragraph at lines 395--395
+[]            \T1/lmtt/m/n/10 (sucessor(I, Atual, Prox), \+ member(Prox, [Atual
+|Visitados])),[] 
+ []
+
+
+Overfull \hbox (6.99608pt too wide) in paragraph at lines 416--416
+[]            \T1/lmtt/m/n/10 (sucessor(I, Atual, Prox), \+ member(Prox, [Atual
+|Visitados])),[] 
+ []
+
+[6] [7]
+<graficos/metrica_nos_expandidos.png, id=178, 635.976pt x 388.45125pt>
+File: graficos/metrica_nos_expandidos.png Graphic file (type png)
+<use graficos/metrica_nos_expandidos.png>
+Package pdftex.def Info: graficos/metrica_nos_expandidos.png  used on input lin
+e 444.
+(pdftex.def)             Requested size: 455.0pt x 277.91241pt.
+<graficos/metrica_nos_gerados_mediana.png, id=180, 635.976pt x 388.45125pt>
+File: graficos/metrica_nos_gerados_mediana.png Graphic file (type png)
+<use graficos/metrica_nos_gerados_mediana.png>
+Package pdftex.def Info: graficos/metrica_nos_gerados_mediana.png  used on inpu
+t line 451.
+(pdftex.def)             Requested size: 455.0pt x 277.91241pt.
+<graficos/metrica_nos_gerados_total.png, id=181, 638.23444pt x 388.45125pt>
+File: graficos/metrica_nos_gerados_total.png Graphic file (type png)
+<use graficos/metrica_nos_gerados_total.png>
+Package pdftex.def Info: graficos/metrica_nos_gerados_total.png  used on input 
+line 458.
+(pdftex.def)             Requested size: 455.0pt x 276.93442pt.
+<graficos/metrica_fila_maxima_memoria.png, id=182, 634.62094pt x 388.45125pt>
+File: graficos/metrica_fila_maxima_memoria.png Graphic file (type png)
+<use graficos/metrica_fila_maxima_memoria.png>
+Package pdftex.def Info: graficos/metrica_fila_maxima_memoria.png  used on inpu
+t line 465.
+(pdftex.def)             Requested size: 455.0pt x 278.51108pt.
+LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 4
+72.
+ (/app/texlive/texmf-dist/tex/latex/lm/ts1lmr.fd
+File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
+) [8{/app/texlive/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc}] [9 <./graficos/met
+rica_nos_expandidos.png> <./graficos/metrica_nos_gerados_mediana.png>] [10 <./g
+raficos/metrica_nos_gerados_total.png> <./graficos/metrica_fila_maxima_memoria.
+png>] (./template.bbl
+[11]
 bibitemlist
-) [5
+) [12
 
 ]
 \tf@toc=\write4
@@ -851,13 +913,13 @@ L3 programming layer <2020/03/25>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 16662 strings out of 467363
- 262262 string characters out of 5419001
- 722484 words of memory out of 6000000
- 45509 multiletter control sequences out of 15000+600000
- 683434 words of font info for 68 fonts, out of 8000000 for 9000
+ 17125 strings out of 467363
+ 268319 string characters out of 5419001
+ 774579 words of memory out of 6000000
+ 45865 multiletter control sequences out of 15000+600000
+ 683809 words of font info for 69 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 99i,12n,107p,514b,598s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 99i,13n,107p,514b,1329s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </app/texlive/texmf-dist/fonts/type1/public/lm/lmbx12.pfb></app/texlive/texmf
 -dist/fonts/type1/public/lm/lmr10.pfb></app/texlive/texmf-dist/fonts/type1/publ
 ic/lm/lmr12.pfb></app/texlive/texmf-dist/fonts/type1/public/lm/lmr17.pfb></app/
@@ -867,10 +929,10 @@ mss12.pfb></app/texlive/texmf-dist/fonts/type1/public/lm/lmss17.pfb></app/texli
 ve/texmf-dist/fonts/type1/public/lm/lmssbx10.pfb></app/texlive/texmf-dist/fonts
 /type1/public/lm/lmsy10.pfb></app/texlive/texmf-dist/fonts/type1/public/lm/lmtt
 10.pfb></app/texlive/texmf-dist/fonts/type1/public/lm/lmtt12.pfb>
-Output written on template.pdf (6 pages, 252134 bytes).
+Output written on template.pdf (13 pages, 714493 bytes).
 PDF statistics:
- 160 PDF objects out of 1000 (max. 8388607)
- 126 compressed objects within 2 object streams
- 25 named destinations out of 1000 (max. 500000)
- 65 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 355 PDF objects out of 1000 (max. 8388607)
+ 303 compressed objects within 4 object streams
+ 127 named destinations out of 1000 (max. 500000)
+ 125 words of extra memory for PDF output out of 10000 (max. 10000000)
 

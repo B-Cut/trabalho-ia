@@ -3,10 +3,15 @@
 \setlength {\cftchapterindent }{\cftlastnumwidth } \setlength {\cftchapternumwidth }{2em}
 \contentsline {section}{\numberline {0.1}Introdução}{2}{section.0.1}%
 \contentsline {section}{\numberline {0.2}Implementação}{2}{section.0.2}%
-\contentsline {subsection}{\numberline {0.2.1}Exemplo de subseção}{4}{subsection.0.2.1}%
-\contentsline {section}{\numberline {0.3}Resultados}{4}{section.0.3}%
-\contentsline {section}{\numberline {0.4}Divisão de responsabilidades}{4}{section.0.4}%
-\contentsline {section}{\numberline {0.5}Conclusão}{4}{section.0.5}%
+\contentsline {subsection}{\numberline {0.2.1}Breadth-First Search}{3}{subsection.0.2.1}%
+\contentsline {subsection}{\numberline {0.2.2}Depth-First Search}{4}{subsection.0.2.2}%
+\contentsline {subsection}{\numberline {0.2.3}A* e A* ponderado}{4}{subsection.0.2.3}%
+\contentsline {section}{\numberline {0.3}Dificuldades encontradas}{4}{section.0.3}%
+\contentsline {subsection}{\numberline {0.3.1}Incompatibilidade de Biblioteca}{5}{subsection.0.3.1}%
+\contentsline {subsection}{\numberline {0.3.2}Implementação do DFS}{6}{subsection.0.3.2}%
+\contentsline {section}{\numberline {0.4}Resultados}{7}{section.0.4}%
+\contentsline {section}{\numberline {0.5}Divisão de responsabilidades}{11}{section.0.5}%
+\contentsline {section}{\numberline {0.6}Conclusão}{11}{section.0.6}%
 \vspace {\cftbeforechapterskip }
 \setlength {\cftchapterindent }{\cftlastnumwidth } \setlength {\cftchapternumwidth }{2em}
-\contentsline {chapter}{\MakeTextUppercase []{Refer\^encias}}{5}{section*.5}%
+\contentsline {chapter}{\MakeTextUppercase []{Refer\^encias}}{12}{section*.5}%

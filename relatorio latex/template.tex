@@ -40,7 +40,7 @@ brazil
 	\textual
 	
 	\section{Introdução}
-	O trabalho tinha o objetivo de implementar alguns dos algoritmos de busca apresentados na disciplina na linguagem Prolog. Para isso, foi selecionado um problema de busca de saída de labirintos, utilizando quatro algoritmos distintos (DFS, BFS, A* e A* ponderado) e comparando os resultados.
+	O trabalho tem o objetivo de implementar alguns dos algoritmos de busca apresentados na disciplina na linguagem Prolog. Para isso, foi selecionado um problema de busca de saída de labirintos, utilizando quatro algoritmos distintos (DFS, BFS, A* e A* ponderado) e comparando os resultados.
 	
 	Foram escolhidos dois datasets, o Maze Curriculum Dataset \cite{selimaktas2026maze} e o Puzzle Bench \cite{puzzle-bench}, dos quais foram extraídos 84.000 labirintos distintos, com a distribuição apresentada na tabela 1.
 	
@@ -65,7 +65,7 @@ brazil
 		\end{tabular}
 	\end{table}
 	
-	Cada labirinto foi convertido de seu formato original, respectivamente ASCII e sequência binária, para fatos em Prolog e, de maneira subsequente, testado nos 4 algoritmos, obtendo como saída um arquivo CSV e um arquivo Markdown com a quantidade de movimentos necessários, a quantidade esperada para comparação e a quantidade de expansões realizadas.
+	Cada labirinto foi convertido de seu formato original, respectivamente ASCII e sequência binária, para fatos em Prolog e, de maneira subsequente, testado nos quatro algoritmos, obtendo como saída um arquivo CSV com a quantidade de movimentos necessários, a quantidade esperada para comparação, a quantidade de expansões realizadas, a quantidade de nós gerados e o tamanho máximo da fila de nós.
 	
 	%Tabela 2 - Exemplo A* 15x15
 	\begin{table}[htb]
@@ -90,7 +90,7 @@ brazil
 	
 	
 	\section{Implementação}
-	A linguagem de programação \textit{Python} foi escolhida para funcionar como interface para acessar os programas e converter os \textit{datasets} em fatos \textit{Prolog}. Foram desenvolvidos dois \textit{scripts} para fazer a transcrição dos dados de seus formatos originais para arquivos \textit{.pl}.
+	A linguagem de programação \textit{Python} foi escolhida para funcionar como interface para acessar os programas e converter os \textit{datasets} em fatos \textit{Prolog}. Foram desenvolvidos dois \textit{scripts} para fazer a transcrição dos dados de seus formatos originais (\ref{ascii}, \ref{binary}) para arquivos \textit{.pl} (\ref{fatos_prolog}).
 	
 	%Figura 1 - ASCII
 	\begin{figure}[htb]
@@ -110,7 +110,8 @@ brazil
 				###########
 			\end{verbatim}
 		\end{minipage}
-		\caption{Exemplo de labirinto no formato ASCII} 
+		\caption{Exemplo de labirinto no formato ASCII}
+		\label{ascii} 
 	\end{figure}
 	
 	%Figura 2 - Sequência binária
@@ -126,6 +127,7 @@ brazil
 			\end{verbatim}
 		\end{minipage}
 		\caption{Exemplo de labirinto no formato de sequência binária}
+		\label{binary}
 	\end{figure}
 	
 	%Figura 3 - Fatos prolog
@@ -135,46 +137,203 @@ brazil
 			\footnotesize
 			\begin{verbatim}
 				maze_id(0). grid_size(0,5). inicio(0,pos(4,1)). objetivo(0,pos(4,2)).
-				parede_v(0,1,1).
-				parede_v(0,1,4).
-				parede_v(0,2,3).
-				parede_v(0,3,3).
-				parede_v(0,3,4).
-				parede_v(0,4,1).
-				parede_v(0,4,4).
-				parede_v(0,5,3).
-				parede_h(0,1,3).
-				parede_h(0,2,1).
-				parede_h(0,2,2).
-				parede_h(0,3,2).
-				parede_h(0,3,3).
-				parede_h(0,3,4).
-				parede_h(0,3,5).
+				parede_v(0,1,1). parede_v(0,1,4). parede_v(0,2,3).
+				parede_v(0,3,3). parede_v(0,3,4). parede_v(0,4,1).
+				parede_v(0,4,4). parede_v(0,5,3). parede_h(0,1,3).
+				parede_h(0,2,1). parede_h(0,2,2). parede_h(0,3,2).
+				parede_h(0,3,3). parede_h(0,3,4). parede_h(0,3,5).
 				parede_h(0,4,3).
 			\end{verbatim}
 		\end{minipage}
 		\caption{Exemplo de labirinto no formato de fatos Prolog}
+		\label{fatos_prolog}
 	\end{figure}
 	
 	Dados os arquivos delimitados em prolog, e divididos pelas suas características, é possível executar cada uma das implementações dos algoritmos. Todos possuem uma parte comum, que gerencia os estados da execução, controla a movimentação pelo labirinto, define função heurística e retorna parâmetros de controle, e uma parte específica, que define o funcionamento de cada solução.
 	
-	(potencialmente explicação dos algoritmos, da pra fazer subsections para cada um tbm)
+	\subsection{Breadth-First Search}
+	O algoritmo BFS explora o espaço amostral começando por todos os vizinhos diretos da origem. Caso não encontre o menor caminho, passa para os vizinhos dos nós explorados no ultimo passo, de maneira sequêncial, camada por camada, até alcançar o objetivo.
+	
+	No prolog, os caminhos são representados por uma fila de filas, que tenta unificar uma entrada inicial com um objetivo, e caso seja possível, interrompe a execução (\ref{bfs}).
+	
+	%Código BFS
+	\begin{figure}[htb]
+		\centering
+		\begin{minipage}{0.95\textwidth}
+			\begin{lstlisting}[
+				basicstyle=\ttfamily\footnotesize,
+				frame=single,
+				breaklines=false,
+				columns=fullflexible,
+				keepspaces=true,
+				linewidth=\linewidth,
+				xleftmargin=0pt,
+				xrightmargin=0pt,
+				tabsize=4,
+				showstringspaces=false,
+				]
+				
+				bfs(I, Caminho) :-
+				zerar_contador,
+				inicio(I, Ini),
+				bfs_fila(I, [[Ini]], Caminho).
+				
+				bfs_fila(I, [[Obj|Resto]|_], Caminho) :-
+				objetivo(I, Obj), !,
+				reverse([Obj|Resto], Caminho).
+				
+				bfs_fila(I, [[Atual|Caminho]|Fila], Sol) :-
+				incrementar,
+				findall([Prox, Atual|Caminho],
+				(sucessor(I, Atual, Prox), \+ member(Prox, Caminho)),
+				Novos),
+				append(Fila, Novos, NovaFila),
+				length(NovaFila, LF), atualizar_fila(LF),
+				bfs_fila(I, NovaFila, Sol).
+			\end{lstlisting}
+		\end{minipage}
+		\caption{Implementação do BFS em Prolog}
+		\label{bfs}
+	\end{figure}
+	
+	
+	\subsection{Depth-First Search}
+	O algoritmo DFS explora o espaço amostral escolhendo sempre como próximo passo um vizinho do nó atual, seguindo até que não se encontre um novo caminho, retornando para o primeiro nó anterior que possua. Difere da busca em largura por não possuir garantia de encontrar caminho ótimo. 
+	
+	A implementação difere do BFS ao utilizar uma pilha, com o topo sendo a posição atual, e uma lista global de visitados para impedir repetição de caminhos. A execução é finalizada assim que o objetivo é unificado com o topo da sequência (\ref{dfs}).
+	
+	%Código DFS
+	\begin{figure}[htb]
+		\centering
+		\begin{minipage}{0.95\textwidth}
+			\begin{lstlisting}[
+				basicstyle=\ttfamily\footnotesize,
+				frame=single,
+				breaklines=false,
+				columns=fullflexible,
+				keepspaces=true,
+				linewidth=\linewidth,
+				xleftmargin=0pt,
+				xrightmargin=0pt,
+				tabsize=4,
+				showstringspaces=false,
+				]
+				
+				dfs(I, Caminho) :-
+				zerar_contador,
+				inicio(I, Ini),
+				dfs_busca(I, [(Ini,[Ini])], [], Caminho).
+				
+				dfs_busca(I, [(Estado,CamRev)|_], _, Caminho) :-
+				objetivo(I, Estado), !,
+				reverse(CamRev, Caminho).
+				
+				dfs_busca(I, [(Atual,CamRev)|Pilha], Visitados, Caminho) :-
+				incrementar,
+				findall((Prox,[Prox|CamRev]),
+				(sucessor(I, Atual, Prox), \+ member(Prox, [Atual|Visitados])),
+				Sucessores),
+				length(Sucessores, K), adicionar_gerados(K),
+				append(Sucessores, Pilha, NovaPilha),
+				length(NovaPilha, LP), atualizar_fila(LP),
+				dfs_busca(I, NovaPilha, [Atual|Visitados], Caminho).
+			\end{lstlisting}
+		\end{minipage}
+		\caption{Implementação do DFS em Prolog}
+		\label{dfs}
+	\end{figure}
+	
+	\subsection{A* e A* ponderado}
+	O algoritmo A* utiliza heurística de Manhattan, comum para grades com movimentos em 4 direções, com o objetivo de designar pesos aos potenciais caminhos. Os vizinhos da origem são ordenados em função da distância estimada ao objetivo, e o próximo na sequencia a ser expandido é o de menor valor (\ref{astar}).
+	
+	%Código A*
+	\begin{figure}[htb]
+		\centering
+		\begin{minipage}{0.95\textwidth}
+			\begin{lstlisting}[
+				basicstyle=\ttfamily\footnotesize,
+				frame=single,
+				breaklines=false,
+				columns=fullflexible,
+				keepspaces=true,
+				linewidth=\linewidth,
+				xleftmargin=0pt,
+				xrightmargin=0pt,
+				tabsize=4,
+				showstringspaces=false,
+				]
+				
+				astar(I, Caminho) :-
+				zerar_contador,
+				inicio(I, Ini), h(I, Ini, H0),
+				astar_busca(I, [n(Ini, [], 0, H0)], Caminho).
+				
+				astar_busca(I, [n(Estado, Caminho, _, _)|_], CaminhoFinal) :-
+				objetivo(I, Estado), !,
+				reverse([Estado|Caminho], CaminhoFinal).
+				
+				astar_busca(I, [n(Estado, Caminho, G, _)|Fila], Sol) :-
+				incrementar,
+				findall(Prox, (sucessor(I, Estado, Prox),
+				\+ member(Prox, Caminho)), Sucessores),
+				length(Sucessores, K), adicionar_gerados(K),  
+				adicionar_sucessores(I, Sucessores, 
+				Estado, Caminho, G, Fila, FilaNova),
+				length(FilaNova, LF), atualizar_fila(LF),
+				astar_busca(I, FilaNova, Sol).
+			\end{lstlisting}
+		\end{minipage}
+		\caption{Implementação do A* em Prolog}
+		\label{astar}
+	\end{figure}
+	
+	Já a versão ponderada do algoritmo adiciona uma nova variável W na heurística, que permite com que ela passe a convergir no objetivo mais rápido, reduzindo as expansões, mas perdendo garantia de otimalidade (\ref{astar_p}).
+	
+	%Código A* ponderado
+	\begin{figure}[htb]
+		\centering
+		\begin{minipage}{0.95\textwidth}
+			\begin{lstlisting}[
+				basicstyle=\ttfamily\footnotesize,
+				frame=single,
+				breaklines=false,
+				columns=fullflexible,
+				keepspaces=true,
+				linewidth=\linewidth,
+				xleftmargin=0pt,
+				xrightmargin=0pt,
+				tabsize=4,
+				showstringspaces=false,
+				]
+				
+				astar_ponderado(I, Caminho) :-
+				W = 1.9,
+				zerar_contador,
+				inicio(I, Ini), h(I, Ini, H0),
+				F0 is W * H0,
+				astar_busca_p(I, [n(Ini, [], 0, F0)], Caminho, W).
+				
+			\end{lstlisting}
+		\end{minipage}
+		\caption{Implementação do A* ponderado em Prolog}
+		\label{astar_p}
+	\end{figure} 
 	
 	\section{Dificuldades encontradas}
 
-    Durante a realização do trabalho, tivemos duas dificuldades maiores. A primeira é relacionada à compatibilidade de pacotes de desenvolvimento com a versão mais recente do \textit{SWI-Prolog}, afetando desenvolvimento local. A segunda foi encontrada ao analisar o desempenho do algoritmo \textit{DFS}, que possuía desempenho extremamente abaixo do esperado.
+    Durante a realização do trabalho, foram encontradas duas principais dificuldades. A primeira é relacionada à compatibilidade de pacotes de desenvolvimento com a versão mais recente do \textit{SWI-Prolog}, afetando desenvolvimento local. A segunda foi encontrada ao analisar o desempenho do algoritmo \textit{DFS}, abaixo do esperado inicialmente.
 
     \subsection{Incompatibilidade de Biblioteca}
 
-    Uma versão inicial do projeto foi desenvolvida usando o \textit{Google Colab}, uma plataforma de desenvolvimento em nuvem voltada para IA que primariamente lida com \textit{Jupyter Notebooks}. Nela, utilizávamos as bibliotecas \textit{"pyswip"} e \textit{"pyswip-notebook"} para executar os algoritmos em \textit{Prolog} em um ambiente isolado, o que é necessário nesse ambiente.
+    A versão inicial do projeto foi desenvolvida usando o \textit{Google Colab}, uma plataforma de desenvolvimento em nuvem voltada para IA que primariamente lida com \textit{Jupyter Notebooks}. Nela, foram utilizadas as bibliotecas \textit{"pyswip"} e \textit{"pyswip-notebook"} para executar os algoritmos em \textit{Prolog} em um ambiente isolado, necessário nesse ambiente.
 
-    Ao levar o código para um ambiente local, porém, houveram dois problemas em relação à esses pacotes:
+    Migrar o desenvolvimento para um contexto local, porém, apresentou dois problemas em relação à esses pacotes:
     \begin{enumerate}
         \item A versão mais recente do SWI-Prolog não é compatível com a versão do \textit{pyswip} disponível via \textit{pip}, somente a versão mais recente do pacote obtida pelo \textit{GitHub}.
         \item O \textit{pyswip-notebook} mais recente não é compatível com o \textit{pyswip} obtido via \textit{GitHub}.
     \end{enumerate}
 
-    Por conta disso, foi necessário descartar o ambiente do \textit{Jupyter Notebook} e transferir o código para arquivos \textit{.py} separados. Neles, os pacotes citados foram descartados e substituídos por chamadas diretas ao \textit{SWI-Prolog}, via intermédio de um arquivo \textit{driver.pl} para possibilitar a captura de métricas de cada algoritmo.
+    Dessa maneira, no processo de transferência das células do \textit{Jupyter Notebook} para arquivos \textit{.py}, ambos foram descartados e substítuidos por chamadas diretas ao \textit{SWI-Prolog}, via intermédio de um arquivo \textit{driver.pl}, possibilitanto a captura de métricas de cada caso estudado.
 
     \begin{figure}[htb]
 		\centering
@@ -219,7 +378,7 @@ main :- halt(1).
 
     \subsection{Implementação do DFS}
 
-    Durante a análise dos resultados de cada algoritmo, notamos que o DFS possuía desempenho pior do que esperado. Embora o DFS não garanta o menor caminho, em mais de 90\% dos casos de teste o número de movimentos realizados era diferente do valor de referência, ou seja, o algoritmo não era capaz de encontrar o menor caminho. O agravante que mostrou que de fato havia erro foi quando filtramos por casos onde o número número de movimentos era \textbf{menor} que o necessário e descobrimos que estes eram maioria, o que indicava que o DFS ou não completava o labirinto (Uma vez que há um caminho correto com tamanho fixo) ou que havia um erro de lógica no algoritmo.
+    Durante a análise preliminar dos resultados de cada algoritmo, foi notável um desempenho inferior ao esperado do DFS. Embora não garanta otimalidade, em mais de 90\% dos casos de teste o número de movimentos realizados foi diferente do esperado pela referência. Aplicando filtros, foi descoberto que os testes com resultados inferiores ao caso controle eram maioria, ou seja, o DFS ou não completava o algoritmo, ou existia algum erro de lógica.
     
     \begin{figure}[htb]
         \centering
@@ -263,9 +422,9 @@ dfs_busca(I, [(Atual,CamRev)|Pilha], Visitados, Caminho) :-
         \caption{Versão corrigida do algoritmo de DFS}
     \end{figure}
 
-    A causa do erro está em como o caminho era tratado. Na versão inicial, nota-se que o caminho final é dado via \textit{reverse([Objetivo|Resto], Caminho)}. Esse trecho não recupera o caminho percorrido de fato, mas sim quantos nós a avaliar ainda estavam presentes na fila de execução quando o algoritmo chega ao final da execução.
+    A causa do erro está em como o caminho era tratado. Na versão inicial,  o caminho final é dado via \textit{reverse([Objetivo|Resto], Caminho)}. Esse trecho não recupera o caminho percorrido de fato, mas sim quantos nós a avaliar ainda estavam presentes na fila de execução quando o algoritmo chega ao final da execução.
 
-    A solução foi simples, guardar na cabeça da pilha uma tupla no formato \textit{(Nó Atual, Caminho Invertido Até o Nó)}. Ao chegar ao objetivo basta concatenar o nó atual ao caminho obtido e inverter a lista.  
+    A solução foi então guardar na cabeça da pilha uma tupla no formato \textit{(Nó Atual, Caminho Invertido Até o Nó)}. Ao chegar ao objetivo basta concatenar o nó atual ao caminho obtido e inverter a lista.  
     
 	\section{Resultados}
     Ao analisar o desempenho de algoritmos de busca, Russel\cite{russell2010aima} propõe quatro tipos de métricas:
@@ -276,7 +435,7 @@ dfs_busca(I, [(Atual,CamRev)|Pilha], Visitados, Caminho) :-
         \item \textbf{Complexidade Espacial}
     \end{enumerate}
 
-    Neste relatório, escolhemos omitir as métricas de \textbf{Completude} e \textbf{Otimalidade}, dado que todos os algoritmos testados produzem resultados ótimos para os \textit{datasets} utilizados. Vale notar que, dentre os algoritmos escolhidos, somente o \textit{DFS} não garante um caminho ótimo.  
+    Neste relatório, foram omitidas as métricas de \textbf{Completude} e \textbf{Otimalidade}, dado que todos os algoritmos testados, incluindo aqueles que não possuem garantia de otimalidade, produziram resultados ótimos nos casos de teste.
 
     A Complexidade Temporal é determinada "via \textit{proxy}" a partir do \textbf{número de nós expandidos} e, complementarmente, o \textbf{número de nós gerados}. A complexidade espacial, por sua vez, é determinada a partir do \textbf{tamanho máximo da fila} durante a execução.
 
@@ -308,26 +467,35 @@ dfs_busca(I, [(Atual,CamRev)|Pilha], Visitados, Caminho) :-
         \label{fig:tam_fila}
     \end{figure}
 
-    Ao analisar a progressão das métricas (\ref{fig:expandidos}, \ref{fig:gerados}, \ref{fig:gerados_total}, \ref{fig:tam_fila}), vemos que, de início, os algoritmos se dividem em dois grupos de desempenho similares:
+    Ao analisar a progressão das métricas (\ref{fig:expandidos}, \ref{fig:gerados}, \ref{fig:gerados_total}, \ref{fig:tam_fila}), os algoritmos se dividem em dois grupos de desempenho similares:
     \begin{itemize}
         \item A* e A* Ponderado
         \item DFS e BFS
     \end{itemize}
 
-    Em labirintos menores, as performances entre os membros dos dois grupos é extremamente similar, sendo até mesmo idênticas como no caso da mediana dos nós gerados \ref{fig:gerados}. O aumento de tamanho e complexidade causa uma divergência maior nas métricas do DFS e BFS do que nas métricas dos algoritmos A*.
+    Em labirintos menores, o desempenhos intra-grupo é similar, com parâmetros idênticos como no caso da mediana dos nós gerados. O aumento de tamanho e complexidade causa uma divergência maior nas métricas do DFS e BFS do que nas métricas dos algoritmos A*.
 
-    Na maioria dos casos, o algoritmo A* Ponderado expande menos nós e gera menos nós, o que indica uma menor complexidade temporal. Uma exceção ocorre nos casos de teste de labirintos de tamanho 15 considerados difíceis ("15x15\_hard"), onde ele tem complexidade temporal comparável com o DFS. Nesse caso, porém, o DFS possui maior complexidade espacial \ref{fig:tam_fila}.
+    Na maioria dos casos, o algoritmo A* Ponderado expande menos nós e gera menos nós, o que indica uma menor complexidade temporal. Uma exceção ocorre nos casos de teste de labirintos de tamanho 15 considerados difíceis ("15x15\_hard"), onde ele tem complexidade temporal comparável com o DFS. Nesse caso, porém, o DFS possui maior complexidade espacial.
 
-    Inesperadamente, o BFS possuí os menores valores de complexidade espacial \ref{fig:tam_fila} entre todos os algoritmos analisados. Porém ele gera mais nós que os demais por uma margem considerável e também possuí mediana de expansões maior. O P90 e máximo de nós expandidos, por sua vez, tem valores similares e menores em comparação, o que indica menor complexidade temporal no pior caso.
+    Inesperadamente, o BFS possuí os menores valores de complexidade espacial entre todos os algoritmos analisados. Porém ele gera mais nós que os demais por uma margem considerável e também possuí mediana de expansões maior. O P90 e máximo de nós expandidos, por sua vez, tem valores similares e menores em comparação, o que indica menor complexidade temporal no pior caso.
 
-    Quando comparamos o A* e o A* Ponderado, nota-se que o último possuí tende a ter um desempenho consideravelmente menor nas métricas de complexidade temporal. A mediana da fila máxima do A* Ponderado tende a ser maior ou similar à do A*, mas, com exceção do último caso de teste, o P90 e máximo indicam melhor desempenho espacial nos piores casos.
+    Comparando as duas opções de algoritmos A*, é possível notar que o último possuí tendencia a uma menor complexidade temporal. Além disso, apesar da heurística ponderada possuir uma complexidade espacial, em média, similar ao A* original, os resultados de P90 e máximo indicam melhor desempenho nessa avaliação nos piores casos.
+     
+    Observando as diferenças entre datasets, com o aumento da complexidade os algoritmos não informados saltam junto, tanto temporal quanto espacialmente. No entanto, na transição de dificuldade esses tendem a ser mais estáveis, com destaque ao DFS, que mantém padrões similares nos três conjuntos. Já as buscas heurísticas possuem uma transição mais suave em relação ao tamanho do contexto, porém são mais afetadas pelo aumento da dificuldade.
 
 	
 	\section{Divisão de responsabilidades}
-	O aluno Breno Minghelli ficou responsável pela prototipação da solução, conversão dos datasets e implementação inicial dos algoritmos. Já o aluno Cael Gonçalves ficou responsável pela revisão dos algoritmos, consolidação do trabalho no repositório e desenvolvimento da análise dos resultados. O relatório foi escrito em conjunto de maneira assíncrona.
+	O aluno Breno Minghelli ficou responsável pela prototipação da solução, conversão dos datasets e implementação inicial dos algoritmos. Já o aluno Cael Gonçalves ficou responsável pela revisão dos algoritmos, consolidação do trabalho localmente e no repositório e desenvolvimento da análise dos resultados. O relatório e a apresentação foram escritos em conjunto de maneira assíncrona.
 	
 	\section{Conclusão}
-	(Da pra por uma conclusão aqui tbm sei la) 
+	Os resultados apresentados pelos testes foram condizentes com as expectativas teóricas, com A* ponderado apresentando melhores resultados temporais, e, no conjunto de dados utilizado, sem perder qualidade nas soluções.
+	
+	A principal surpresa é a estabilidade do DFS perante o aumento de complexidade subjetivo das dificuldades, tendo o melhor resultado de mediana para o caso mais complexo apresentado.
+	
+	A teoria também aponta que o algoritmo BFS teria desempenho espacial inferior, porém, é possível que as métricas selecionadas para essa análise não tenham capturado o custo de memória de maneira correta.
+	
+	Para trabalhos futuros, um objetivo inicial seria estressar a otimalidade dos algoritmos, para descobrir até que ponto a utilização de peso na heurística não interfere com seus resultados. Também é valido estressar a própria heurística ponderada, buscando valores que possam reduzir ainda mais a complexidade temporal sem redução na qualidade. Por último, a exploração de outras métricas, tanto temporais quanto espaciais, para obter uma análise mais robusta.
+	
 	
 	%Referências
 	\postextual

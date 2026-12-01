@@ -5,6 +5,12 @@
 \providecommand{\abntbstabout}[1]{}
 \abntbstabout{v-1.9.7 }
 
+\bibitem[Russell e Norvig 2010]{russell2010aima}
+\abntrefinfo{Russell e Norvig}{RUSSELL; NORVIG}{2010}
+{RUSSELL, S.; NORVIG, P. \emph{Artificial Intelligence: A Modern Approach}. 3.
+  ed. Upper Saddle River, NJ: Pearson Education, 2010.
+ISBN 978-0136042594.}
+
 \bibitem[Selimaktas 2026]{selimaktas2026maze}
 \abntrefinfo{Selimaktas}{SELIMAKTAS}{2026}
 {SELIMAKTAS. \emph{Maze Curriculum Dataset}. 2026. Hugging Face Datasets.
