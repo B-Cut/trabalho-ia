@@ -321,11 +321,11 @@ brazil
 	
 	\section{Dificuldades encontradas}
 
-    Durante a realização do trabalho, foram encontradas duas principais dificuldades. A primeira é relacionada à compatibilidade de pacotes de desenvolvimento com a versão mais recente do \textit{SWI-Prolog}, afetando desenvolvimento local. A segunda foi encontrada ao analisar o desempenho do algoritmo \textit{DFS}, abaixo do esperado inicialmente.
+    Durante a realização do trabalho, foram encontradas duas principais dificuldades. A primeira é relacionada à compatibilidade de pacotes de desenvolvimento com a versão mais recente do \textit{SWI-Prolog}, afetando desenvolvimento local. A segunda foi encontrada ao analisar o desempenho do algoritmo \textit{DFS}, que falhava em encontrar o caminho ótimo em mais casos do que o esperado.
 
     \subsection{Incompatibilidade de Biblioteca}
 
-    A versão inicial do projeto foi desenvolvida usando o \textit{Google Colab}, uma plataforma de desenvolvimento em nuvem voltada para IA que primariamente lida com \textit{Jupyter Notebooks}. Nela, foram utilizadas as bibliotecas \textit{"pyswip"} e \textit{"pyswip-notebook"} para executar os algoritmos em \textit{Prolog} em um ambiente isolado, necessário nesse ambiente.
+    A versão inicial do projeto foi desenvolvida usando o \textit{Google Colab}, uma plataforma de desenvolvimento em nuvem voltada para IA que utiliza primariamente \textit{Jupyter Notebooks}. Nela, foram utilizadas as bibliotecas \textit{"pyswip"} e \textit{"pyswip-notebook"} para executar os algoritmos em \textit{Prolog} em um isoladamente, necessário nesse ambiente.
 
     Migrar o desenvolvimento para um contexto local, porém, apresentou dois problemas em relação à esses pacotes:
     \begin{enumerate}
@@ -333,7 +333,7 @@ brazil
         \item O \textit{pyswip-notebook} mais recente não é compatível com o \textit{pyswip} obtido via \textit{GitHub}.
     \end{enumerate}
 
-    Dessa maneira, no processo de transferência das células do \textit{Jupyter Notebook} para arquivos \textit{.py}, ambos foram descartados e substítuidos por chamadas diretas ao \textit{SWI-Prolog}, via intermédio de um arquivo \textit{driver.pl}, possibilitanto a captura de métricas de cada caso estudado.
+    Dessa maneira, no processo de transferência das células do \textit{Jupyter Notebook} para arquivos \textit{.py}, ambos foram descartados e substituídos por chamadas diretas ao \textit{SWI-Prolog}, via intermédio de um arquivo \textit{driver.pl}, possibilitando a captura de métricas de cada caso estudado.
 
     \begin{figure}[htb]
 		\centering
@@ -422,12 +422,12 @@ dfs_busca(I, [(Atual,CamRev)|Pilha], Visitados, Caminho) :-
         \caption{Versão corrigida do algoritmo de DFS}
     \end{figure}
 
-    A causa do erro está em como o caminho era tratado. Na versão inicial,  o caminho final é dado via \textit{reverse([Objetivo|Resto], Caminho)}. Esse trecho não recupera o caminho percorrido de fato, mas sim quantos nós a avaliar ainda estavam presentes na fila de execução quando o algoritmo chega ao final da execução.
+    A causa do erro está em como o caminho era tratado. Na versão inicial,  o caminho final é dado via \textit{reverse([Objetivo|Resto], Caminho)}. Esse trecho não recupera o caminho percorrido de fato, mas sim quantos nós a avaliar ainda estavam presentes na fila quando o algoritmo chega ao final da execução.
 
     A solução foi então guardar na cabeça da pilha uma tupla no formato \textit{(Nó Atual, Caminho Invertido Até o Nó)}. Ao chegar ao objetivo basta concatenar o nó atual ao caminho obtido e inverter a lista.  
     
 	\section{Resultados}
-    Ao analisar o desempenho de algoritmos de busca, Russel\cite{russell2010aima} propõe quatro tipos de métricas:
+    Ao analisar o desempenho de algoritmos de busca, \cite{russell2010aima} propõe quatro fatores a se avaliar:
     \begin{enumerate}
         \item \textbf{Completude}
         \item \textbf{Otimalidade}
@@ -481,7 +481,7 @@ dfs_busca(I, [(Atual,CamRev)|Pilha], Visitados, Caminho) :-
 
     Comparando as duas opções de algoritmos A*, é possível notar que o último possuí tendencia a uma menor complexidade temporal. Além disso, apesar da heurística ponderada possuir uma complexidade espacial, em média, similar ao A* original, os resultados de P90 e máximo indicam melhor desempenho nessa avaliação nos piores casos.
      
-    Observando as diferenças entre datasets, com o aumento da complexidade os algoritmos não informados saltam junto, tanto temporal quanto espacialmente. No entanto, na transição de dificuldade esses tendem a ser mais estáveis, com destaque ao DFS, que mantém padrões similares nos três conjuntos. Já as buscas heurísticas possuem uma transição mais suave em relação ao tamanho do contexto, porém são mais afetadas pelo aumento da dificuldade.
+    Observando as diferenças entre datasets, com o aumento de tamanho os algoritmos não informados saltam juntos, tanto temporal quanto espacialmente. No entanto, na transição de dificuldade esses tendem a ser mais estáveis, com destaque ao DFS, que mantém padrões similares nos três conjuntos. Já as buscas heurísticas possuem uma transição mais suave em relação ao tamanho do contexto, porém são mais afetadas pelo aumento da dificuldade.
 
 	
 	\section{Divisão de responsabilidades}
