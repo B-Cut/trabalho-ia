@@ -17,7 +17,7 @@ eixo usa primeiro a dimensao do grid e depois a dificuldade
 (s/sem sufixo < easy < medium < hard).
 
 Uso:
-    python graficar_consolidada.py [--csv analise_consolidada.csv] [--saida ./graficos]
+    python criar_graficos.py [--csv analise_consolidada.csv] [--saida ./graficos]
 """
 
 import argparse
